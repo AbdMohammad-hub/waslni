@@ -1,7 +1,34 @@
-// API Configuration
-export const API_BASE_URL = 'http://10.0.2.2:8080/api'; // Android emulator
-// export const API_BASE_URL = 'http://localhost:8080/api'; // iOS simulator
-// export const API_BASE_URL = 'http://YOUR_IP:8080/api'; // Physical device
+import Constants from 'expo-constants';
+import { Platform } from 'react-native';
+
+// Get the local IP from Expo's dev server (works for physical devices)
+const getLocalIP = (): string => {
+  const debuggerHost = Constants.expoConfig?.hostUri ?? Constants.manifest2?.extra?.expoGo?.debuggerHost;
+  if (debuggerHost) {
+    return debuggerHost.split(':')[0]; // Extract IP from "192.168.1.7:8081"
+  }
+  return 'localhost';
+};
+
+// API Configuration - automatically detects the right URL
+const getBaseUrl = (): string => {
+  if (__DEV__) {
+    const localIP = getLocalIP();
+    
+    // Android emulator uses 10.0.2.2 to reach host localhost
+    if (Platform.OS === 'android' && localIP === 'localhost') {
+      return 'http://10.0.2.2:8080/api';
+    }
+    
+    // Physical device or iOS simulator
+    return `http://${localIP}:8080/api`;
+  }
+  
+  // Production URL (update this when you deploy)
+  return 'https://your-production-api.com/api';
+};
+
+export const API_BASE_URL = getBaseUrl();
 
 export const ENDPOINTS = {
   // Auth
